@@ -1,0 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400&display=swap');
+@import 'tailwindcss';
+
+.font-poppins {
+	font-family: 'Poppins', sans-serif;
+}
+
+/* :root {
+	font-family: var(--font-poppins);
+	font-size: 18px;
+	font-weight: 400;
+	font-style: normal;
+	line-height: 28px;
+	letter-spacing: -0.02em;
+} */
