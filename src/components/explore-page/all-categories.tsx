@@ -11,8 +11,8 @@ import {
 import { AnimatePresence, motion } from 'framer-motion';
 import { NavLink } from 'react-router';
 import ExploreHeader from './explore-header';
-import AutoInsurance from './auto-insurance';
-import HealthInsurance from './health-insurance';
+import AutoInsurance from './insurance/auto-insurance';
+import HealthInsurance from './insurance/health-insurance';
 import filterIcon from '../../assets/icons/filter.svg';
 
 import {
@@ -23,7 +23,7 @@ import {
 	suvImage,
 	type Product,
 	type ProductCategory,
-} from '../../data/explore-data';
+} from '../data/explore-data';
 
 export default function ExplorePage() {
 	/* ===================================================== */
@@ -292,6 +292,7 @@ export default function ExplorePage() {
 											key={section}
 											title={section}
 											products={sectionProducts}
+											onCategorySelect={handleCategoryChange}
 										/>
 									);
 								})}
@@ -301,6 +302,7 @@ export default function ExplorePage() {
 								<ProductSection
 									title={activeCategory}
 									products={filteredProducts}
+									onCategorySelect={handleCategoryChange}
 								/>
 							))
 						)}
@@ -523,9 +525,11 @@ function FilterContent({
 function ProductSection({
 	title,
 	products,
+	onCategorySelect,
 }: {
 	title: string;
 	products: Product[];
+	onCategorySelect: (category: string) => void;
 }) {
 	return (
 		<section className="mb-12">
@@ -545,7 +549,12 @@ function ProductSection({
 
 			<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
 				{products.map((product, index) => (
-					<ProductCard key={product.id} product={product} index={index} />
+					<ProductCard
+						key={product.id}
+						product={product}
+						index={index}
+						onCategorySelect={onCategorySelect}
+					/>
 				))}
 			</div>
 		</section>
@@ -556,7 +565,15 @@ function ProductSection({
 /* PRODUCT CARD */
 /* ========================================================= */
 
-function ProductCard({ product, index }: { product: Product; index: number }) {
+function ProductCard({
+	product,
+	index,
+	onCategorySelect,
+}: {
+	product: Product;
+	index: number;
+	onCategorySelect: (category: string) => void;
+}) {
 	return (
 		<motion.article
 			initial={{
@@ -608,8 +625,17 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
 				</p>
 
 				<div className="mt-4 flex items-center justify-end border-t border-gray-100 pt-3">
-					<NavLink
-						to="/auth/signup"
+					<button
+						type="button"
+						onClick={() =>
+							onCategorySelect(
+								product.category === 'Documents Renewal'
+									? 'Documents Renewals'
+									: product.category === 'Vehicle Registration'
+										? 'Register your vehicle'
+										: product.category,
+							)
+						}
 						className="group/link flex items-center gap-1 text-xs font-bold text-[#111827]"
 					>
 						{product.cta}
@@ -618,7 +644,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
 							size={15}
 							className="transition-transform group-hover/link:translate-x-1"
 						/>
-					</NavLink>
+					</button>
 				</div>
 			</div>
 		</motion.article>

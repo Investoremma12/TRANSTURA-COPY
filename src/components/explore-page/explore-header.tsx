@@ -7,6 +7,7 @@ import blackLogo from '../../assets/logos/transtura-black-logo.svg';
 
 type ExploreHeaderProps = {
 	onSearch?: () => void;
+	background?: 'white' | 'gray';
 };
 
 const navItems = [
@@ -16,19 +17,22 @@ const navItems = [
 	},
 	{
 		label: 'Partners',
-		to: '#',
+		to: '/explore',
 	},
 	{
 		label: 'Claims',
-		to: '#',
+		to: '/explore',
 	},
 	{
 		label: 'Support',
-		to: '#',
+		to: '/explore',
 	},
 ];
 
-export default function ExploreHeader({ onSearch }: ExploreHeaderProps) {
+export default function ExploreHeader({
+	onSearch,
+	background = 'gray',
+}: ExploreHeaderProps) {
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
 	/* ========================================= */
@@ -67,7 +71,11 @@ export default function ExploreHeader({ onSearch }: ExploreHeaderProps) {
 
 	return (
 		<>
-			<header className="sticky top-0 z-80 w-full bg-[#F9FAFB]">
+			<header
+				className={`sticky top-0 z-80 w-full ${
+					background === 'white' ? 'bg-white' : 'bg-[#F9FAFB]'
+				}`}
+			>
 				{/* ================================================= */}
 				{/* DESKTOP HEADER */}
 				{/* ================================================= */}
