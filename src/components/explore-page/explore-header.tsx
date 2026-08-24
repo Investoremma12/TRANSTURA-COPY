@@ -1,9 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, Menu, Search, ShoppingCart, X } from 'lucide-react';
-import { NavLink } from 'react-router';
+import {
+	ChevronDown,
+	Menu,
+	Search,
+	ShoppingCart,
+	X,
+	LogOut,
+	Trash2,
+} from 'lucide-react';
+import { NavLink, useNavigate } from 'react-router';
 
 import blackLogo from '../../assets/logos/transtura-black-logo.svg';
+
+import {
+	logoutUser,
+	deleteUserAccount,
+	getUserAccount,
+} from '../data/auth-data';
 
 type ExploreHeaderProps = {
 	onSearch?: () => void;
@@ -33,10 +47,17 @@ export default function ExploreHeader({
 	onSearch,
 	background = 'gray',
 }: ExploreHeaderProps) {
+	const navigate = useNavigate();
+
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+	const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+
+	const accountMenuRef = useRef<HTMLDivElement>(null);
+
+	const user = getUserAccount();
 
 	/* ========================================= */
-	/* LOCK BODY SCROLL WHEN MENU IS OPEN */
+	/* LOCK BODY SCROLL WHEN MOBILE MENU IS OPEN */
 	/* ========================================= */
 
 	useEffect(() => {
@@ -59,6 +80,7 @@ export default function ExploreHeader({
 		const handleEscape = (event: KeyboardEvent) => {
 			if (event.key === 'Escape') {
 				setMobileMenuOpen(false);
+				setAccountMenuOpen(false);
 			}
 		};
 
@@ -68,6 +90,61 @@ export default function ExploreHeader({
 			window.removeEventListener('keydown', handleEscape);
 		};
 	}, []);
+
+	/* ========================================= */
+	/* CLOSE ACCOUNT DROPDOWN WHEN CLICKING OUTSIDE */
+	/* ========================================= */
+
+	useEffect(() => {
+		const handleClickOutside = (event: MouseEvent) => {
+			if (
+				accountMenuRef.current &&
+				!accountMenuRef.current.contains(event.target as Node)
+			) {
+				setAccountMenuOpen(false);
+			}
+		};
+
+		document.addEventListener('mousedown', handleClickOutside);
+
+		return () => {
+			document.removeEventListener('mousedown', handleClickOutside);
+		};
+	}, []);
+
+	/* ========================================= */
+	/* LOG OUT */
+	/* ========================================= */
+
+	const handleLogout = () => {
+		logoutUser();
+
+		setAccountMenuOpen(false);
+		setMobileMenuOpen(false);
+
+		navigate('/auth/signin');
+	};
+
+	/* ========================================= */
+	/* DELETE ACCOUNT */
+	/* ========================================= */
+
+	const handleDeleteAccount = () => {
+		const confirmed = window.confirm(
+			'Are you sure you want to delete your account? This action cannot be undone.',
+		);
+
+		if (!confirmed) {
+			return;
+		}
+
+		deleteUserAccount();
+
+		setAccountMenuOpen(false);
+		setMobileMenuOpen(false);
+
+		navigate('/');
+	};
 
 	return (
 		<>
@@ -120,17 +197,81 @@ export default function ExploreHeader({
 							<ChevronDown size={16} strokeWidth={2.5} />
 						</button>
 
-						{/* PROFILE */}
+						{/* PROFILE + ACCOUNT DROPDOWN */}
 
-						<button
-							type="button"
-							aria-label="Profile"
-							className="ml-2 flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#D8D5C4]"
-						>
-							<div className="flex h-full w-full items-center justify-center text-[11px] font-bold text-[#55523D]">
-								T
-							</div>
-						</button>
+						<div ref={accountMenuRef} className="relative ml-2">
+							<button
+								type="button"
+								aria-label="Account"
+								aria-expanded={accountMenuOpen}
+								onClick={() => setAccountMenuOpen((prev) => !prev)}
+								className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#D8D5C4] transition-transform hover:scale-105"
+							>
+								<div className="flex h-full w-full items-center justify-center text-[11px] font-bold text-[#55523D]">
+									{user?.firstName?.charAt(0)?.toUpperCase() || 'T'}
+								</div>
+							</button>
+
+							<AnimatePresence>
+								{accountMenuOpen && (
+									<motion.div
+										initial={{
+											opacity: 0,
+											y: -8,
+											scale: 0.96,
+										}}
+										animate={{
+											opacity: 1,
+											y: 0,
+											scale: 1,
+										}}
+										exit={{
+											opacity: 0,
+											y: -8,
+											scale: 0.96,
+										}}
+										transition={{
+											duration: 0.15,
+										}}
+										className="absolute right-0 top-11 w-52 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-xl"
+									>
+										<div className="border-b border-gray-100 px-4 py-3">
+											<p className="text-sm font-semibold text-gray-900">
+												{user
+													? `${user.firstName} ${user.lastName}`
+													: 'Account'}
+											</p>
+
+											{user?.email && (
+												<p className="mt-0.5 truncate text-xs text-gray-400">
+													{user.email}
+												</p>
+											)}
+										</div>
+
+										<button
+											type="button"
+											onClick={handleLogout}
+											className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+										>
+											<LogOut size={17} />
+
+											<span>Log out</span>
+										</button>
+
+										<button
+											type="button"
+											onClick={handleDeleteAccount}
+											className="flex w-full items-center gap-3 border-t border-gray-100 px-4 py-3 text-sm font-medium text-red-500 transition-colors hover:bg-red-50"
+										>
+											<Trash2 size={17} />
+
+											<span>Delete account</span>
+										</button>
+									</motion.div>
+								)}
+							</AnimatePresence>
+						</div>
 
 						{/* CART */}
 
@@ -266,10 +407,9 @@ export default function ExploreHeader({
 										</motion.div>
 									))}
 
-									{/* ACCOUNT */}
+									{/* MOBILE ACCOUNT */}
 
-									<motion.button
-										type="button"
+									<motion.div
 										initial={{
 											opacity: 0,
 											x: -20,
@@ -281,12 +421,83 @@ export default function ExploreHeader({
 										transition={{
 											delay: 0.35,
 										}}
-										className="flex w-full items-center justify-between border-b border-gray-100 py-5 text-left text-[16px] font-semibold"
 									>
-										<span>Account</span>
+										<button
+											type="button"
+											onClick={() => setAccountMenuOpen((prev) => !prev)}
+											className="flex w-full items-center justify-between border-b border-gray-100 py-5 text-left text-[16px] font-semibold"
+										>
+											<div className="flex items-center gap-3">
+												<div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#D8D5C4] text-[11px] font-bold text-[#55523D]">
+													{user?.firstName?.charAt(0)?.toUpperCase() || 'T'}
+												</div>
 
-										<ChevronDown size={18} />
-									</motion.button>
+												<span>Account</span>
+											</div>
+
+											<motion.div
+												animate={{
+													rotate: accountMenuOpen ? 180 : 0,
+												}}
+											>
+												<ChevronDown size={18} />
+											</motion.div>
+										</button>
+
+										<AnimatePresence>
+											{accountMenuOpen && (
+												<motion.div
+													initial={{
+														height: 0,
+														opacity: 0,
+													}}
+													animate={{
+														height: 'auto',
+														opacity: 1,
+													}}
+													exit={{
+														height: 0,
+														opacity: 0,
+													}}
+													className="overflow-hidden"
+												>
+													<div className="ml-2 border-l-2 border-[#FED700] py-2 pl-4">
+														{user && (
+															<div className="mb-2 py-2">
+																<p className="text-sm font-semibold">
+																	{user.firstName} {user.lastName}
+																</p>
+
+																<p className="truncate text-xs text-gray-400">
+																	{user.email}
+																</p>
+															</div>
+														)}
+
+														<button
+															type="button"
+															onClick={handleLogout}
+															className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+														>
+															<LogOut size={17} />
+
+															<span>Log out</span>
+														</button>
+
+														<button
+															type="button"
+															onClick={handleDeleteAccount}
+															className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium text-red-500 transition-colors hover:bg-red-50"
+														>
+															<Trash2 size={17} />
+
+															<span>Delete account</span>
+														</button>
+													</div>
+												</motion.div>
+											)}
+										</AnimatePresence>
+									</motion.div>
 								</div>
 							</nav>
 

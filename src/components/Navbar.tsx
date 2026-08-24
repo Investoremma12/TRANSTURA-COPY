@@ -50,7 +50,7 @@ const linkVariants = {
 const navLinks = [
 	{
 		name: 'Explore',
-		to: '/explore',
+		to: '/auth/signup',
 	},
 	{
 		name: 'Partners',
@@ -66,12 +66,19 @@ const navLinks = [
 	},
 ];
 
-export default function Navbar({ variant, mobileOverlay = true }: NavbarProps) {
+export default function Navbar({
+	variant,
+	mobileOverlay = true,
+}: NavbarProps) {
 	const { currentHero } = useNavbarContext();
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 
 	const isLight =
-		variant === 'light' ? true : variant === 'dark' ? false : currentHero !== 0;
+		variant === 'light'
+			? true
+			: variant === 'dark'
+				? false
+				: currentHero !== 0;
 
 	// Lock body scroll when mobile menu is open
 	useEffect(() => {
@@ -150,9 +157,17 @@ export default function Navbar({ variant, mobileOverlay = true }: NavbarProps) {
 						<Menu size={24} />
 					</button>
 
-					<img src={blackLogo} alt="Transtura Logo" className="h-6" />
+					<img
+						src={blackLogo}
+						alt="Transtura Logo"
+						className="h-6"
+					/>
 
-					<button type="button" aria-label="Search" className="text-[#FED700]">
+					<button
+						type="button"
+						aria-label="Search"
+						className="text-[#FED700]"
+					>
 						<Search size={22} />
 					</button>
 				</header>
@@ -186,7 +201,11 @@ export default function Navbar({ variant, mobileOverlay = true }: NavbarProps) {
 							<div className="flex h-full flex-col">
 								{/* Drawer Header */}
 								<div className="flex items-center justify-between border-b border-gray-100 px-6 py-5">
-									<img src={blackLogo} alt="Transtura Logo" className="h-6" />
+									<img
+										src={blackLogo}
+										alt="Transtura Logo"
+										className="h-6"
+									/>
 
 									<button
 										type="button"
@@ -209,7 +228,10 @@ export default function Navbar({ variant, mobileOverlay = true }: NavbarProps) {
 
 									<div className="flex flex-col">
 										{navLinks.map((link) => (
-											<motion.div key={link.name} variants={linkVariants}>
+											<motion.div
+												key={link.name}
+												variants={linkVariants}
+											>
 												{link.to === '#' ? (
 													<button
 														type="button"
@@ -297,22 +319,36 @@ export default function Navbar({ variant, mobileOverlay = true }: NavbarProps) {
 						isLight ? 'text-white' : 'text-black'
 					}`}
 				>
-					<NavLink to="/explore" className="cursor-pointer hover:text-blue-700">
+					{/* Explore now goes to Sign Up */}
+					<NavLink
+						to="/auth/signup"
+						className="cursor-pointer hover:text-blue-700"
+					>
 						Explore
 					</NavLink>
 
-					<p className="hover:text-blue-700 cursor-pointer">Partners</p>
+					<p className="hover:text-blue-700 cursor-pointer">
+						Partners
+					</p>
 
-					<p className="hover:text-blue-700 cursor-pointer">Claims</p>
+					<p className="hover:text-blue-700 cursor-pointer">
+						Claims
+					</p>
 
-					<p className="hover:text-blue-700 cursor-pointer">Support</p>
+					<p className="hover:text-blue-700 cursor-pointer">
+						Support
+					</p>
 
 					<NavLink to="/auth/signin">
-						<p className="hover:text-blue-700 cursor-pointer">Sign in</p>
+						<p className="hover:text-blue-700 cursor-pointer">
+							Sign in
+						</p>
 					</NavLink>
 
 					<NavLink to="/auth/signup">
-						<Button className="text-black cursor-pointer">Sign up</Button>
+						<Button className="text-black cursor-pointer">
+							Sign up
+						</Button>
 					</NavLink>
 				</div>
 			</nav>

@@ -8,6 +8,7 @@ import {
 	Star,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router';
+import dayjs from 'dayjs';
 
 import ExploreHeader from '../explore-header';
 import Footer from '../../Footer';
@@ -18,10 +19,6 @@ import {
 	type CheckoutFormData,
 } from '../../data/explore-data';
 
-/* ========================================================= */
-/* TYPES */
-/* ========================================================= */
-
 type PaymentLocationState = {
 	plan?: AutoInsurancePlan;
 	rate?: (typeof rates)[number];
@@ -31,15 +28,7 @@ type PaymentLocationState = {
 
 type PaymentMethod = 'debit-card' | 'bank-transfer';
 
-/* ========================================================= */
-/* PAYMENT DETAILS */
-/* ========================================================= */
-
 export default function PaymentDetails() {
-	/* ======================================================= */
-	/* GET PLAN + RATE + FORM DATA FROM ROUTER STATE */
-	/* ======================================================= */
-
 	const location = useLocation();
 	const navigate = useNavigate();
 
@@ -50,23 +39,8 @@ export default function PaymentDetails() {
 	const formData = locationState?.formData;
 	const category = locationState?.category ?? 'Auto Insurance';
 
-	/* ======================================================= */
-	/* PAYMENT METHOD */
-	/* ======================================================= */
-
 	const [paymentMethod, setPaymentMethod] =
 		useState<PaymentMethod>('debit-card');
-
-	const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-		event.preventDefault();
-		// No payment backend wired up yet — replace with your actual
-		// payment/checkout logic.
-		navigate('/checkout/success', { state: { plan, rate, formData } });
-	};
-
-	/* ======================================================= */
-	/* NO DATA */
-	/* ======================================================= */
 
 	if (!plan || !formData) {
 		return (
@@ -96,12 +70,13 @@ export default function PaymentDetails() {
 		);
 	}
 
-	/* ======================================================= */
-	/* DERIVED DISPLAY VALUES */
-	/* ======================================================= */
-
 	const fullName = `${formData.firstName} ${formData.lastName}`.trim();
-	const vehicleSummary = [formData.vehicleMake, formData.vehicleModel, formData.year]
+
+	const vehicleSummary = [
+		formData.vehicleMake,
+		formData.vehicleModel,
+		formData.year,
+	]
 		.filter(Boolean)
 		.join(' ');
 
@@ -119,19 +94,41 @@ export default function PaymentDetails() {
 		{ label: 'Miles/Kilometer', value: formData.milesKm },
 	];
 
-	/* ======================================================= */
-	/* PAGE */
-	/* ======================================================= */
+	const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+
+		/*
+		 * Demo checkout only.
+		 *
+		 * Do not store card number, CVV, or expiration details.
+		 * A real payment should be processed by a payment provider/backend.
+		 */
+
+		const paymentDate = dayjs().format('MMMM D, YYYY — h:mm A');
+
+		const transactionId = `TXN${dayjs().format(
+			'YYYYMMDDHHmmss',
+		)}${Math.floor(1000 + Math.random() * 9000)}`;
+
+		navigate('/checkout/success', {
+			state: {
+				plan,
+				rate,
+				formData,
+				category,
+				paymentMethod,
+				paymentDate,
+				transactionId,
+			},
+		});
+	};
 
 	return (
 		<>
 			<ExploreHeader background="white" />
 
 			<main className="bg-white">
-				{/* ================================================= */}
 				{/* BREADCRUMB + SEARCH */}
-				{/* ================================================= */}
-
 				<div className="flex flex-col gap-4 border-b border-gray-100 bg-[#F9FAFB] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
 					<nav className="flex flex-wrap items-center gap-2 text-sm font-medium text-gray-600">
 						<span>{category}</span>
@@ -142,7 +139,7 @@ export default function PaymentDetails() {
 
 						<ChevronRight size={14} />
 
-						<span className="font-bold text-black">Information page</span>
+						<span className="font-bold text-black">Payment page</span>
 					</nav>
 
 					<div className="flex items-center gap-2 border-b border-gray-300 pb-1 sm:w-72">
@@ -156,28 +153,20 @@ export default function PaymentDetails() {
 					</div>
 				</div>
 
-				{/* ================================================= */}
-				{/* MAIN CONTAINER */}
-				{/* ================================================= */}
-
+				{/* MAIN */}
 				<div className="mx-auto grid max-w-350 grid-cols-1 gap-12 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_420px] lg:px-8">
-					{/* ================================================= */}
-					{/* LEFT — PAYMENT FORM */}
-					{/* ================================================= */}
-
+					{/* LEFT */}
 					<div>
 						<h1 className="text-2xl font-bold text-black sm:text-3xl">
 							Payment Method
 						</h1>
 
 						<p className="mt-3 max-w-xl text-sm leading-6 text-gray-500">
-							We require you to provide a payment option to make your
-							purchase. You'll get a confirmation as soon as your payment have
-							been processed.
+							Provide your payment information to complete your purchase.
 						</p>
 
-						<form onSubmit={handleSubmit} className="mt-8">
-							{/* PAYMENT METHOD TOGGLE */}
+						<form id="payment-form" onSubmit={handleSubmit} className="mt-8">
+							{/* PAYMENT METHOD */}
 							<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 								<button
 									type="button"
@@ -240,14 +229,16 @@ export default function PaymentDetails() {
 								</button>
 							</div>
 
-							{/* CARD DETAILS or BANK TRANSFER INSTRUCTIONS */}
+							{/* DEBIT CARD */}
 							{paymentMethod === 'debit-card' ? (
 								<>
 									<div className="mt-10 flex items-center gap-3">
 										<div className="h-px w-5 bg-gray-300" />
+
 										<h2 className="shrink-0 text-sm font-bold text-black">
 											Card Details
 										</h2>
+
 										<div className="h-px flex-1 bg-gray-300" />
 									</div>
 
@@ -277,6 +268,7 @@ export default function PaymentDetails() {
 											type="text"
 											inputMode="numeric"
 											required
+											minLength={12}
 											placeholder="Card number"
 											className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none placeholder:text-gray-400 focus:border-black"
 										/>
@@ -289,6 +281,7 @@ export default function PaymentDetails() {
 													placeholder="Expiration Date"
 													className="w-full rounded-lg border border-gray-200 px-4 py-3 pr-10 text-sm outline-none placeholder:text-gray-400 focus:border-black"
 												/>
+
 												<Calendar
 													size={18}
 													className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
@@ -299,6 +292,8 @@ export default function PaymentDetails() {
 												type="text"
 												inputMode="numeric"
 												required
+												minLength={3}
+												maxLength={4}
 												placeholder="CVV"
 												className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none placeholder:text-gray-400 focus:border-black"
 											/>
@@ -306,14 +301,14 @@ export default function PaymentDetails() {
 									</div>
 								</>
 							) : (
+								/* BANK TRANSFER */
 								<div className="mt-10 rounded-xl border border-gray-200 bg-[#F9FAFB] p-6">
 									<h2 className="text-sm font-bold text-black">
 										Bank Transfer Details
 									</h2>
+
 									<p className="mt-2 text-sm leading-6 text-gray-500">
-										Transfer the total cost below to the account details
-										provided, then click "Buy now" — your payment will be
-										confirmed once received.
+										Complete your bank transfer using the account details below.
 									</p>
 
 									<div className="mt-4 space-y-2 text-sm">
@@ -321,12 +316,14 @@ export default function PaymentDetails() {
 											<span className="font-semibold text-black">Bank:</span>{' '}
 											Transtura Merchant Bank
 										</p>
+
 										<p>
 											<span className="font-semibold text-black">
 												Account name:
 											</span>{' '}
 											Transtura Technologies Inc.
 										</p>
+
 										<p>
 											<span className="font-semibold text-black">
 												Account number:
@@ -334,10 +331,38 @@ export default function PaymentDetails() {
 											0123456789
 										</p>
 									</div>
+
+									<div className="mt-6 space-y-4">
+										<input
+											type="text"
+											required
+											placeholder="Account holder name"
+											className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none placeholder:text-gray-400 focus:border-black"
+										/>
+
+										<input
+											type="text"
+											required
+											placeholder="Transfer reference"
+											className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none placeholder:text-gray-400 focus:border-black"
+										/>
+
+										<label className="flex items-start gap-3 text-sm text-gray-600">
+											<input
+												type="checkbox"
+												required
+												className="mt-1 h-4 w-4 accent-black"
+											/>
+
+											<span>
+												I confirm that I have completed the bank transfer.
+											</span>
+										</label>
+									</div>
 								</div>
 							)}
 
-							{/* TOTAL COST */}
+							{/* TOTAL */}
 							<div className="mt-8 flex items-center justify-between rounded-lg bg-[#F3F4F6] px-6 py-5">
 								<h2 className="text-2xl font-bold text-black">Total cost</h2>
 
@@ -351,10 +376,7 @@ export default function PaymentDetails() {
 						</form>
 					</div>
 
-					{/* ================================================= */}
-					{/* RIGHT — PLAN + REVIEW */}
-					{/* ================================================= */}
-
+					{/* RIGHT */}
 					<div>
 						<div className="flex items-start justify-between gap-4">
 							<div>
@@ -387,13 +409,15 @@ export default function PaymentDetails() {
 							</p>
 						</div>
 
-						{/* REVIEW INFORMATIONS */}
+						{/* REVIEW */}
 						<div className="mt-6 rounded-xl bg-[#FEF3C7] p-6">
 							<div className="mb-5 flex items-center gap-3">
 								<div className="h-px w-5 bg-black/30" />
+
 								<h2 className="shrink-0 text-xs font-bold text-black">
-									Review Informations
+									Review Information
 								</h2>
+
 								<div className="h-px flex-1 bg-black/30" />
 							</div>
 
@@ -403,6 +427,7 @@ export default function PaymentDetails() {
 										<dt className="inline text-sm font-bold text-black">
 											{row.label}:{' '}
 										</dt>
+
 										<dd className="inline text-sm text-black">
 											{row.value || '—'}
 										</dd>
@@ -422,18 +447,7 @@ export default function PaymentDetails() {
 
 							<button
 								type="submit"
-								form="__nonexistent"
-								onClick={(event) => {
-									// The submit button lives outside <form> (to match the
-									// screenshot's layout, on the right column instead of
-									// under the card fields), so we trigger the form's submit
-									// handler manually instead of relying on native form
-									// submission across the two columns.
-									event.preventDefault();
-									handleSubmit(
-										event as unknown as React.FormEvent<HTMLFormElement>,
-									);
-								}}
+								form="payment-form"
 								className="rounded-lg border-2 border-black bg-[#FED700] px-10 py-3 text-sm font-bold text-black transition-transform hover:-translate-y-0.5"
 							>
 								Buy now

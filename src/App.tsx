@@ -7,6 +7,7 @@ import { NavbarProvider } from './components/context/navbar-context';
 import ProductInfo from './components/explore-page/insurance/product-info';
 import CheckoutDetails from './components/explore-page/checkout/checkout-details';
 import PaymentDetails from './components/explore-page/checkout/payment-details';
+import PaymentSuccess from './components/explore-page/checkout/payment-success';
 
 function App() {
 	return (
@@ -20,7 +21,8 @@ function App() {
 						element={<ProductInfo />}
 					/>
 					<Route path="/checkout" element={<CheckoutDetails />} />
-					<Route path="/checkout/payment" element={<PaymentDetails />} />
+					<Route path="/payment-details" element={<PaymentDetails />} />{' '}
+					<Route path="/checkout/success" element={<PaymentSuccess />} />
 					<Route path="/signin" element={<SignInPage />} />
 					<Route path="/auth/signin" element={<SignInPage />} />
 					<Route path="/signup" element={<SignUpPage />} />
